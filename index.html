@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Công Thức Toán Học — Math Quiz</title>
+  <meta name="description" content="Trang web trắc nghiệm ôn tập công thức Toán học vui nhộn, dịu mắt, hỗ trợ hiển thị LaTeX sắc nét." />
+
+  <!-- Font chữ hỗ trợ tiếng Việt mượt mà (có fallback hệ thống nếu mất mạng) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CDN để hiển thị công thức Toán học LaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Giao diện chính -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Canvas hiệu ứng pháo giấy nhẹ (Confetti) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" id="brand-home-btn" class="brand" title="Về màn hình chính">
+        <span class="brand-logo" aria-hidden="true">∑</span>
+        <span class="brand-text">
+          <strong>MathQuiz</strong>
+          <small>Ôn công thức Toán</small>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" id="sound-toggle" class="icon-btn" aria-label="Bật hoặc tắt âm thanh" title="Bật/Tắt âm thanh">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="icon-btn-label" id="sound-label">Âm thanh</span>
+        </button>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Chuyển chế độ Sáng hoặc Tối" title="Chế độ Sáng / Tối">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span class="icon-btn-label" id="theme-label">Tối</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 1. MÀN HÌNH BẮT ĐẦU (HOME / SETUP) ==================== -->
+    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+      <div class="hero-card card">
+        <div class="hero-badge">✨ Học nhẹ nhàng • Nhớ lâu công thức</div>
+        <h1 id="home-title">Ôn Tập Công Thức Toán Học</h1>
+        <p class="hero-subtitle">
+          Chọn chuyên đề muốn luyện, trả lời nhanh bằng phím <code>1</code>–<code>4</code> và mở khóa các meme cổ vũ siêu vui!
+        </p>
+
+        <!-- Thống kê kỷ lục cá nhân -->
+        <div class="stats-strip" id="home-stats">
+          <div class="stat-pill">
+            <span class="stat-icon">🏆</span>
+            <div>
+              <span class="stat-label">Điểm kỷ lục</span>
+              <strong class="stat-value" id="stat-high-score">0</strong>
+            </div>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">🔥</span>
+            <div>
+              <span class="stat-label">Chuỗi dài nhất</span>
+              <strong class="stat-value" id="stat-best-streak">0</strong>
+            </div>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon">🎯</span>
+            <div>
+              <span class="stat-label">Lần luyện tập</span>
+              <strong class="stat-value" id="stat-total-sessions">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-card card">
+        <!-- Bộ lọc chuyên đề (tự động sinh từ questions.js) -->
+        <div class="setup-group">
+          <div class="setup-group-header">
+            <h2>1. Chọn chuyên đề</h2>
+            <span class="muted-hint" id="available-count-hint">0 câu hỏi sẵn sàng</span>
+          </div>
+          <div id="topic-list" class="chip-grid" role="radiogroup" aria-label="Chọn chuyên đề Toán học"></div>
+        </div>
+
+        <!-- Chọn số lượng câu hỏi -->
+        <div class="setup-group">
+          <div class="setup-group-header">
+            <h2>2. Số lượng câu hỏi</h2>
+          </div>
+          <div id="count-list" class="chip-grid chip-grid-compact" role="radiogroup" aria-label="Chọn số lượng câu hỏi">
+            <button type="button" class="chip" data-count="5">5 câu</button>
+            <button type="button" class="chip active" data-count="10">10 câu</button>
+            <button type="button" class="chip" data-count="20">20 câu</button>
+            <button type="button" class="chip" data-count="all">Tất cả</button>
+          </div>
+        </div>
+
+        <!-- Tùy chọn xáo trộn -->
+        <div class="setup-group">
+          <div class="setup-group-header">
+            <h2>3. Tùy chọn luyện tập</h2>
+          </div>
+          <div class="toggle-grid">
+            <label class="toggle-item">
+              <div>
+                <strong>Xáo trộn thứ tự câu hỏi</strong>
+                <small>Mỗi lần làm là một thứ tự mới</small>
+              </div>
+              <input type="checkbox" id="opt-shuffle-questions" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+
+            <label class="toggle-item">
+              <div>
+                <strong>Xáo trộn thứ tự đáp án</strong>
+                <small>Tránh nhớ máy móc vị trí A, B, C, D</small>
+              </div>
+              <input type="checkbox" id="opt-shuffle-options" checked />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <button type="button" id="btn-start-quiz" class="btn btn-primary btn-lg">
+            <span>Bắt đầu luyện tập</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" id="btn-reset-stats" class="btn btn-ghost btn-sm" title="Xóa kỷ lục lưu trên trình duyệt">
+            Đặt lại kỷ lục
+          </button>
+        </div>
+      </div>
+
+      <!-- Lịch sử ôn tập gần đây -->
+      <div class="history-card card hidden" id="history-card">
+        <div class="setup-group-header">
+          <h2>Lịch sử ôn tập gần đây</h2>
+          <span class="muted-hint">Lưu cục bộ trên máy bạn</span>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MÀN HÌNH LÀM BÀI (QUIZ VIEW) ==================== -->
+    <section id="screen-quiz" class="screen" aria-live="polite">
+      <!-- Thanh tiến độ & thông số -->
+      <div class="quiz-hud card">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button type="button" id="btn-quit-quiz" class="btn-back" title="Quay về màn hình chính">
+              ← Thoát
+            </button>
+            <span class="progress-text" id="quiz-progress-text">Câu 1 / 10</span>
+            <span class="mode-badge hidden" id="quiz-review-badge">Ôn câu sai</span>
+          </div>
+          <div class="hud-right">
+            <div class="hud-pill score-pill" title="Điểm hiện tại">
+              <span>⭐</span>
+              <strong id="quiz-score">0</strong>
+            </div>
+            <div class="hud-pill streak-pill" id="streak-pill" title="Chuỗi trả lời đúng liên tiếp">
+              <span class="fire-icon" aria-hidden="true">🔥</span>
+              <strong id="quiz-streak">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Thẻ câu hỏi và 4 đáp án -->
+      <article class="question-card card" id="question-card">
+        <div class="question-meta">
+          <span class="topic-badge" id="question-topic">Đại số</span>
+          <span class="shortcut-hint">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> chọn, <kbd>Enter</kbd> tiếp</span>
+        </div>
+
+        <div class="question-text" id="question-text"></div>
+
+        <div class="options-grid" id="options-grid" role="group" aria-label="Các phương án trả lời"></div>
+      </article>
+
+      <!-- Khung phản hồi Meme & Giải thích (hiện ngay bên dưới câu hỏi sau khi chọn) -->
+      <div class="feedback-card card hidden" id="feedback-card" aria-live="assertive">
+        <div class="feedback-header" id="feedback-header">
+          <span class="feedback-status-badge" id="feedback-status-badge">Chính xác!</span>
+          <span class="feedback-points" id="feedback-points">+10 điểm</span>
+        </div>
+
+        <div class="feedback-body">
+          <!-- Cột Meme -->
+          <div class="meme-box">
+            <div class="meme-media-wrap" id="meme-media-wrap">
+              <img id="meme-image" class="meme-image" alt="Meme phản hồi" />
+              <div id="meme-svg-fallback" class="meme-svg-fallback hidden"></div>
+            </div>
+            <p class="meme-caption" id="meme-caption"></p>
+          </div>
+
+          <!-- Cột Ghi nhớ công thức -->
+          <div class="explanation-box">
+            <div class="explanation-title">
+              <span aria-hidden="true">💡</span>
+              <strong>Ghi nhớ công thức</strong>
+            </div>
+            <div class="explanation-content" id="explanation-content"></div>
+          </div>
+        </div>
+
+        <div class="feedback-footer">
+          <button type="button" id="btn-next-question" class="btn btn-primary btn-lg">
+            <span id="btn-next-label">Câu tiếp theo</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MÀN HÌNH TỔNG KẾT (RESULT & REVIEW) ==================== -->
+    <section id="screen-result" class="screen" aria-labelledby="result-rank-title">
+      <div class="result-hero card">
+        <div class="result-top-row">
+          <div class="result-summary">
+            <div class="result-badge-row">
+              <span class="rank-pill" id="result-rank-pill">Chiến thần Công thức</span>
+              <span class="new-record-pill hidden" id="result-new-record">🏆 Kỷ lục mới!</span>
+            </div>
+            <h2 id="result-rank-title">Hoàn thành bài ôn tập!</h2>
+            <p class="result-subtitle" id="result-subtitle"></p>
+
+            <div class="result-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Tổng điểm</span>
+                <strong class="metric-value" id="res-score">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Độ chính xác</span>
+                <strong class="metric-value" id="res-percent">0%</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Số câu đúng</span>
+                <strong class="metric-value" id="res-correct">0/0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Chuỗi dài nhất</span>
+                <strong class="metric-value" id="res-streak">🔥 0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-meme-box">
+            <div class="meme-media-wrap">
+              <img id="result-meme-image" class="meme-image" alt="Meme tổng kết" />
+              <div id="result-meme-svg-fallback" class="meme-svg-fallback hidden"></div>
+            </div>
+            <p class="meme-caption" id="result-meme-caption"></p>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-retry-wrong" class="btn btn-warning btn-lg hidden">
+            <span>🔁 Ôn lại riêng các câu sai (<span id="wrong-count-btn">0</span>)</span>
+          </button>
+          <button type="button" id="btn-replay-same" class="btn btn-secondary btn-lg">
+            <span>🔄 Làm lại bộ này</span>
+          </button>
+          <button type="button" id="btn-new-quiz" class="btn btn-primary btn-lg">
+            <span>🏠 Làm bài mới</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Danh sách các câu đã làm sai -->
+      <div class="review-card card" id="wrong-review-section">
+        <div class="setup-group-header">
+          <h3 id="review-section-title">Các câu cần xem lại</h3>
+          <span class="muted-hint" id="review-section-hint">Đọc kỹ lại công thức để nhớ lâu hơn nhé</span>
+        </div>
+        <div id="wrong-list" class="wrong-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>MathQuiz — Tự do thêm công thức trong <code>js/questions.js</code> và meme trong <code>js/memes.js</code>.</p>
+  </footer>
+
+  <!-- Nạp dữ liệu cục bộ bằng thẻ script để chạy thẳng file:// không bị lỗi CORS -->
+  <script src="js/questions.js"></script>
+  <script src="js/memes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
