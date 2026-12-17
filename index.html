@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ôn Tập Công Thức Toán Học — Math Quiz</title>
-  <meta name="description" content="Trang web trắc nghiệm ôn tập công thức Toán học vui nhộn, dịu mắt, hỗ trợ hiển thị LaTeX sắc nét." />
+  <title>MathQuiz Lớp 1–12 — Hệ Thống Ôn Tập Toán Học</title>
+  <meta name="description" content="Trang web trắc nghiệm ôn tập Toán học từ Lớp 1 đến Lớp 12 dành cho Gia sư và Học sinh, hỗ trợ LaTeX sắc nét và meme vui nhộn." />
 
-  <!-- Font chữ hỗ trợ tiếng Việt mượt mà (có fallback hệ thống nếu mất mạng) -->
+  <!-- Font chữ tiếng Việt dịu mắt -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -26,15 +26,22 @@
   <!-- Thanh điều hướng trên cùng -->
   <header class="topbar">
     <div class="topbar-inner">
-      <button type="button" id="brand-home-btn" class="brand" title="Về màn hình chính">
+      <button type="button" id="brand-home-btn" class="brand" title="Về trang chính">
         <span class="brand-logo" aria-hidden="true">∑</span>
         <span class="brand-text">
-          <strong>MathQuiz</strong>
-          <small>Ôn công thức Toán</small>
+          <strong>MathQuiz 1–12</strong>
+          <small>Ôn tập Toán cùng Gia sư</small>
         </span>
       </button>
 
       <div class="topbar-actions">
+        <!-- Huy hiệu người dùng hiện tại (Học sinh hoặc Gia sư) -->
+        <div id="user-badge" class="user-badge hidden">
+          <span id="user-badge-icon">🎒</span>
+          <span id="user-badge-name">Học sinh</span>
+          <button type="button" id="btn-logout" class="btn-logout" title="Đăng xuất / Đổi vai trò">Đổi vai trò</button>
+        </div>
+
         <button type="button" id="sound-toggle" class="icon-btn" aria-label="Bật hoặc tắt âm thanh" title="Bật/Tắt âm thanh">
           <span id="sound-icon" aria-hidden="true">🔊</span>
           <span class="icon-btn-label" id="sound-label">Âm thanh</span>
@@ -48,121 +55,439 @@
   </header>
 
   <main class="container">
-    <!-- ==================== 1. MÀN HÌNH BẮT ĐẦU (HOME / SETUP) ==================== -->
-    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+    <!-- ==================== 1. MÀN HÌNH ĐĂNG NHẬP / VÀO LỚP ==================== -->
+    <section id="screen-auth" class="screen active" aria-labelledby="auth-heading">
       <div class="hero-card card">
-        <div class="hero-badge">✨ Học nhẹ nhàng • Nhớ lâu công thức</div>
-        <h1 id="home-title">Ôn Tập Công Thức Toán Học</h1>
+        <div class="hero-badge">✨ Hệ thống bài tập Lớp 1 – Lớp 12 • Có sẵn Ngân hàng Toán 7 & Toán 11</div>
+        <h1 id="auth-heading">Chào mừng đến với Lớp Học Toán</h1>
         <p class="hero-subtitle">
-          Chọn chuyên đề muốn luyện, trả lời nhanh bằng phím <code>1</code>–<code>4</code> và mở khóa các meme cổ vũ siêu vui!
+          Học sinh chỉ cần nhập <strong>Họ và tên</strong> để bắt đầu làm bài. Gia sư đăng nhập để soạn đề, chọn câu hỏi và cấu hình số câu cho từng bài.
         </p>
-
-        <!-- Thống kê kỷ lục cá nhân -->
-        <div class="stats-strip" id="home-stats">
-          <div class="stat-pill">
-            <span class="stat-icon">🏆</span>
-            <div>
-              <span class="stat-label">Điểm kỷ lục</span>
-              <strong class="stat-value" id="stat-high-score">0</strong>
-            </div>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-icon">🔥</span>
-            <div>
-              <span class="stat-label">Chuỗi dài nhất</span>
-              <strong class="stat-value" id="stat-best-streak">0</strong>
-            </div>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-icon">🎯</span>
-            <div>
-              <span class="stat-label">Lần luyện tập</span>
-              <strong class="stat-value" id="stat-total-sessions">0</strong>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <div class="setup-card card">
-        <!-- Bộ lọc chuyên đề (tự động sinh từ questions.js) -->
-        <div class="setup-group">
-          <div class="setup-group-header">
-            <h2>1. Chọn chuyên đề</h2>
-            <span class="muted-hint" id="available-count-hint">0 câu hỏi sẵn sàng</span>
-          </div>
-          <div id="topic-list" class="chip-grid" role="radiogroup" aria-label="Chọn chuyên đề Toán học"></div>
+      <div class="auth-grid">
+        <!-- Cột Học sinh -->
+        <div class="card auth-card auth-student-card">
+          <div class="auth-role-tag student-tag">🎒 Dành cho Học sinh</div>
+          <h2>Vào làm bài tập</h2>
+          <p class="muted-hint">Điền họ và tên của em để làm bài trắc nghiệm và lưu lại kết quả.</p>
+
+          <form id="form-student-enter" class="auth-form">
+            <label class="field-label" for="input-student-name">Họ và tên học sinh</label>
+            <input
+              type="text"
+              id="input-student-name"
+              class="text-input"
+              placeholder="Ví dụ: Nguyễn Minh Anh"
+              maxlength="60"
+              required
+              autocomplete="name"
+            />
+            <p id="student-auth-error" class="form-error hidden"></p>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+              <span>Tham gia làm bài</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
         </div>
 
-        <!-- Chọn số lượng câu hỏi -->
-        <div class="setup-group">
-          <div class="setup-group-header">
-            <h2>2. Số lượng câu hỏi</h2>
-          </div>
-          <div id="count-list" class="chip-grid chip-grid-compact" role="radiogroup" aria-label="Chọn số lượng câu hỏi">
-            <button type="button" class="chip" data-count="5">5 câu</button>
-            <button type="button" class="chip active" data-count="10">10 câu</button>
-            <button type="button" class="chip" data-count="20">20 câu</button>
-            <button type="button" class="chip" data-count="all">Tất cả</button>
-          </div>
-        </div>
+        <!-- Cột Gia sư -->
+        <div class="card auth-card auth-tutor-card">
+          <div class="auth-role-tag tutor-tag">👨‍🏫 Dành cho Gia sư</div>
+          <h2>Đăng nhập Quản trị</h2>
+          <p class="muted-hint">Chọn câu hỏi từ ngân hàng, tự thêm câu mới và đặt số lượng câu cho mỗi bài.</p>
 
-        <!-- Tùy chọn xáo trộn -->
-        <div class="setup-group">
-          <div class="setup-group-header">
-            <h2>3. Tùy chọn luyện tập</h2>
-          </div>
-          <div class="toggle-grid">
-            <label class="toggle-item">
-              <div>
-                <strong>Xáo trộn thứ tự câu hỏi</strong>
-                <small>Mỗi lần làm là một thứ tự mới</small>
-              </div>
-              <input type="checkbox" id="opt-shuffle-questions" checked />
-              <span class="switch" aria-hidden="true"></span>
-            </label>
+          <form id="form-tutor-login" class="auth-form">
+            <label class="field-label" for="input-tutor-user">Tên đăng nhập</label>
+            <input
+              type="text"
+              id="input-tutor-user"
+              class="text-input"
+              placeholder="Tên đăng nhập gia sư"
+              required
+              autocomplete="username"
+            />
 
-            <label class="toggle-item">
-              <div>
-                <strong>Xáo trộn thứ tự đáp án</strong>
-                <small>Tránh nhớ máy móc vị trí A, B, C, D</small>
-              </div>
-              <input type="checkbox" id="opt-shuffle-options" checked />
-              <span class="switch" aria-hidden="true"></span>
-            </label>
-          </div>
-        </div>
+            <label class="field-label" for="input-tutor-pass">Mật khẩu</label>
+            <input
+              type="password"
+              id="input-tutor-pass"
+              class="text-input"
+              placeholder="Nhập mật khẩu"
+              required
+              autocomplete="current-password"
+            />
 
-        <div class="setup-footer">
-          <button type="button" id="btn-start-quiz" class="btn btn-primary btn-lg">
-            <span>Bắt đầu luyện tập</span>
-            <span aria-hidden="true">→</span>
-          </button>
-          <button type="button" id="btn-reset-stats" class="btn btn-ghost btn-sm" title="Xóa kỷ lục lưu trên trình duyệt">
-            Đặt lại kỷ lục
-          </button>
+            <p id="tutor-auth-error" class="form-error hidden"></p>
+            <button type="submit" class="btn btn-secondary btn-lg btn-block">
+              <span>🔐 Đăng nhập Gia sư</span>
+            </button>
+          </form>
         </div>
-      </div>
-
-      <!-- Lịch sử ôn tập gần đây -->
-      <div class="history-card card hidden" id="history-card">
-        <div class="setup-group-header">
-          <h2>Lịch sử ôn tập gần đây</h2>
-          <span class="muted-hint">Lưu cục bộ trên máy bạn</span>
-        </div>
-        <ul id="history-list" class="history-list"></ul>
       </div>
     </section>
 
-    <!-- ==================== 2. MÀN HÌNH LÀM BÀI (QUIZ VIEW) ==================== -->
+    <!-- ==================== 2. KHÔNG GIAN HỌC SINH (CHỈ LÀM BÀI & XEM KẾT QUẢ) ==================== -->
+    <section id="screen-student" class="screen" aria-labelledby="student-welcome-title">
+      <div class="student-banner card">
+        <div class="student-banner-main">
+          <div>
+            <span class="role-pill student-tag">🎒 Học sinh</span>
+            <h2 id="student-welcome-title">Xin chào!</h2>
+            <p class="muted-hint">Hãy chọn Lớp, sau đó chọn bài Quiz trong từng Chương hoặc Quiz tổng hợp nhiều chương để bắt đầu.</p>
+          </div>
+          <div class="student-mini-stats">
+            <div class="mini-stat">
+              <span class="stat-label">Bài đã làm</span>
+              <strong id="stu-stat-sessions">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="stat-label">Điểm kỷ lục</span>
+              <strong id="stu-stat-best">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="stat-label">Chuỗi cao nhất</span>
+              <strong id="stu-stat-streak">🔥 0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bước 1: Chọn Lớp từ Lớp 1 đến Lớp 12 -->
+      <div class="card">
+        <div class="setup-group-header">
+          <h3>1. Chọn Lớp học (Lớp 1 – Lớp 12)</h3>
+          <span class="muted-hint">Các lớp có huy hiệu xanh đã có sẵn bài tập</span>
+        </div>
+        <div id="student-grade-grid" class="grade-grid" role="radiogroup" aria-label="Chọn lớp từ Lớp 1 đến Lớp 12"></div>
+      </div>
+
+      <!-- Bước 2: Danh sách Chương -> Bài / Tổng kết chương & Quiz tổng hợp nhiều chương -->
+      <div class="card" id="student-curriculum-card">
+        <div class="setup-group-header">
+          <h3 id="student-grade-heading">2. Danh sách bài tập — Lớp 7</h3>
+          <span class="muted-hint" id="student-grade-summary"></span>
+        </div>
+
+        <div id="student-curriculum-body" class="curriculum-container"></div>
+      </div>
+
+      <!-- Lịch sử kết quả của học sinh này -->
+      <div class="card hidden" id="student-history-card">
+        <div class="setup-group-header">
+          <h3>📊 Kết quả làm bài gần đây của em</h3>
+          <span class="muted-hint">Lưu trên trình duyệt này</span>
+        </div>
+        <ul id="student-history-list" class="history-list"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BẢNG ĐIỀU KHIỂN GIA SƯ (TUTOR STUDIO) ==================== -->
+    <section id="screen-tutor" class="screen" aria-labelledby="tutor-dashboard-title">
+      <div class="tutor-header-card card">
+        <div class="tutor-header-top">
+          <div>
+            <span class="role-pill tutor-tag">👨‍🏫 Chế độ Gia sư</span>
+            <h2 id="tutor-dashboard-title">Quản lý Ngân hàng Câu hỏi & Cấu hình Bài tập</h2>
+            <p class="muted-hint">
+              Chọn Lớp (1–12) bên dưới để thiết lập Chương, Bài, chọn câu hỏi phù hợp và đặt số lượng câu hỏi cho mỗi bài.
+            </p>
+          </div>
+          <div class="tutor-quick-actions">
+            <button type="button" id="btn-export-questions-js" class="btn btn-primary btn-sm" title="Tải file questions.js đã cập nhật để chép đè lên dự án / GitHub Pages">
+              ⬇️ Tải file questions.js
+            </button>
+          </div>
+        </div>
+
+        <!-- Chọn lớp quản lý (Lớp 1 -> Lớp 12) -->
+        <div class="tutor-grade-bar">
+          <span class="field-label-inline">Đang quản lý:</span>
+          <div id="tutor-grade-grid" class="grade-strip"></div>
+        </div>
+
+        <!-- Thanh chuyển Tab của Gia sư -->
+        <div class="tutor-tabs" role="tablist">
+          <button type="button" class="tutor-tab active" data-tab="quizzes">📚 Cấu hình Chương & Bài Quiz</button>
+          <button type="button" class="tutor-tab" data-tab="bank">➕ Tự thêm / Sửa câu hỏi</button>
+          <button type="button" class="tutor-tab" data-tab="results">📊 Kết quả HS & Cài đặt</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: CẤU HÌNH CHƯƠNG, BÀI QUIZ, CHỌN CÂU HỎI & SỐ LƯỢNG CÂU -->
+      <div id="tutor-panel-quizzes" class="tutor-panel active">
+        <div class="tutor-workspace">
+          <!-- Cột trái: Cây Chương -> Bài / Tổng kết chương & Quiz tổng hợp nhiều chương -->
+          <aside class="card tutor-tree-card">
+            <div class="tutor-tree-header">
+              <h3 id="tutor-tree-grade-title">Cấu trúc Lớp 7</h3>
+              <div class="tutor-tree-btns">
+                <button type="button" id="btn-add-chapter" class="btn btn-secondary btn-xs">+ Thêm Chương</button>
+                <button type="button" id="btn-add-multi-quiz" class="btn btn-secondary btn-xs">+ Quiz tổng hợp</button>
+              </div>
+            </div>
+            <div id="tutor-tree-list" class="tutor-tree-list"></div>
+          </aside>
+
+          <!-- Cột phải: Chỉnh sửa bài Quiz đang chọn (Số lượng câu + Tích chọn câu hỏi từ ngân hàng) -->
+          <div class="card tutor-editor-card" id="tutor-quiz-editor">
+            <div id="tutor-editor-empty" class="empty-state">
+              <span class="empty-emoji">👈</span>
+              <p>Hãy chọn một <strong>Quiz Bài</strong>, <strong>Tổng kết chương</strong> hoặc <strong>Quiz tổng hợp nhiều chương</strong> ở cột bên trái (hoặc bấm <em>+ Thêm Chương</em> nếu lớp này chưa có chương nào).</p>
+            </div>
+
+            <div id="tutor-editor-content" class="hidden">
+              <div class="editor-top-bar">
+                <div>
+                  <span class="topic-badge" id="editor-quiz-type-badge">Quiz Bài học</span>
+                  <h3 id="editor-quiz-heading">Cấu hình bài Quiz</h3>
+                </div>
+                <div class="editor-top-actions">
+                  <button type="button" id="btn-preview-quiz" class="btn btn-secondary btn-sm" title="Làm thử bài quiz này">
+                    ▶️ Làm thử
+                  </button>
+                  <button type="button" id="btn-delete-quiz" class="btn btn-danger-ghost btn-sm">
+                    🗑️ Xóa mục này
+                  </button>
+                </div>
+              </div>
+
+              <!-- Cài đặt tên bài & số lượng câu hỏi cho bài này -->
+              <div class="editor-settings-grid">
+                <div class="field-block field-span-2">
+                  <label class="field-label" for="editor-quiz-title">Tên hiển thị của bài Quiz</label>
+                  <input type="text" id="editor-quiz-title" class="text-input" />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label" for="editor-quiz-limit">
+                    Số câu hỏi mỗi lượt làm (<small>0 = Tất cả câu đã chọn</small>)
+                  </label>
+                  <input type="number" id="editor-quiz-limit" class="text-input" min="0" max="200" step="1" />
+                </div>
+
+                <div class="field-block">
+                  <label class="field-label">Trạng thái & Xáo trộn</label>
+                  <div class="inline-checks">
+                    <label class="check-label">
+                      <input type="checkbox" id="editor-quiz-enabled" checked />
+                      <span>Mở cho HS làm</span>
+                    </label>
+                    <label class="check-label">
+                      <input type="checkbox" id="editor-quiz-shuffle-q" checked />
+                      <span>Trộn câu</span>
+                    </label>
+                    <label class="check-label">
+                      <input type="checkbox" id="editor-quiz-shuffle-opt" checked />
+                      <span>Trộn đáp án</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bộ chọn các chương tham gia (chỉ hiện khi đang sửa Quiz tổng hợp nhiều chương) -->
+              <div id="editor-multi-chapters-box" class="multi-chapters-box hidden">
+                <label class="field-label">Chọn các chương muốn gộp vào đề tổng hợp này:</label>
+                <div id="editor-multi-chapters-list" class="chip-grid"></div>
+              </div>
+
+              <div class="editor-save-strip">
+                <span id="editor-selection-summary" class="selection-summary">Đã chọn 0 câu trong ngân hàng</span>
+                <div class="editor-save-btns">
+                  <button type="button" id="btn-quick-add-question" class="btn btn-secondary btn-sm">
+                    ➕ Tự thêm câu hỏi mới vào mục này
+                  </button>
+                  <button type="button" id="btn-save-quiz-config" class="btn btn-primary btn-sm">
+                    💾 Lưu cấu hình bài này
+                  </button>
+                </div>
+              </div>
+
+              <!-- Khu vực tích chọn câu hỏi từ ngân hàng -->
+              <div class="bank-picker-box">
+                <div class="bank-picker-toolbar">
+                  <select id="picker-filter-scope" class="select-input">
+                    <option value="recommended">Câu hỏi thuộc phạm vi mục này</option>
+                    <option value="grade">Tất cả câu hỏi của Lớp này</option>
+                  </select>
+                  <input
+                    type="search"
+                    id="picker-search-input"
+                    class="text-input"
+                    placeholder="Tìm nhanh câu hỏi..."
+                  />
+                  <button type="button" id="btn-select-all-filtered" class="btn btn-ghost btn-xs">Chọn tất cả</button>
+                  <button type="button" id="btn-unselect-all-filtered" class="btn btn-ghost btn-xs">Bỏ chọn</button>
+                </div>
+
+                <div id="picker-question-list" class="picker-question-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TỰ THÊM / SỬA CÂU HỎI MỚI VÀO NGÂN HÀNG -->
+      <div id="tutor-panel-bank" class="tutor-panel">
+        <div class="card">
+          <div class="setup-group-header">
+            <h3 id="qform-heading">➕ Tự thêm câu hỏi mới vào Ngân hàng</h3>
+            <button type="button" id="btn-qform-reset" class="btn btn-ghost btn-sm">Làm mới biểu mẫu</button>
+          </div>
+
+          <form id="form-question-editor" class="qform">
+            <input type="hidden" id="qform-edit-id" value="" />
+
+            <div class="qform-row-3">
+              <div class="field-block">
+                <label class="field-label" for="qform-grade">Lớp</label>
+                <select id="qform-grade" class="select-input"></select>
+              </div>
+              <div class="field-block">
+                <label class="field-label" for="qform-chapter">Chương</label>
+                <select id="qform-chapter" class="select-input"></select>
+              </div>
+              <div class="field-block">
+                <label class="field-label" for="qform-lesson">Bài học</label>
+                <select id="qform-lesson" class="select-input"></select>
+              </div>
+            </div>
+
+            <!-- Thanh chèn nhanh công thức LaTeX cho Gia sư (không cần gõ hai dấu \\) -->
+            <div class="latex-toolbar">
+              <span class="toolbar-title">Chèn nhanh công thức:</span>
+              <button type="button" class="latex-chip" data-snippet="$\dfrac{a}{b}$">Phân số</button>
+              <button type="button" class="latex-chip" data-snippet="$\sqrt{x}$">Căn bậc hai</button>
+              <button type="button" class="latex-chip" data-snippet="$x^{n}$">Số mũ</button>
+              <button type="button" class="latex-chip" data-snippet="$u_{n}$">Chỉ số dưới</button>
+              <button type="button" class="latex-chip" data-snippet="$\log_{a} b$">Lôgarit</button>
+              <button type="button" class="latex-chip" data-snippet="$\lim_{x \to +\infty}$">Giới hạn</button>
+              <button type="button" class="latex-chip" data-snippet="$\widehat{ABC} = 60^\circ$">Góc & Độ</button>
+              <button type="button" class="latex-chip" data-snippet="$\parallel$">Song song</button>
+              <button type="button" class="latex-chip" data-snippet="$\perp$">Vuông góc</button>
+              <button type="button" class="latex-chip" data-snippet="$\in \mathbb{Q}$">Tập số</button>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label" for="qform-question">
+                Nội dung câu hỏi (<small>Bọc công thức Toán trong dấu <code>$...$</code>, ví dụ: <code>Tính $\dfrac{1}{2} + \dfrac{1}{3}$</code></small>)
+              </label>
+              <textarea id="qform-question" class="textarea-input" rows="3" required placeholder="Nhập đề bài câu hỏi..."></textarea>
+            </div>
+
+            <div class="qform-options-grid">
+              <div class="field-block">
+                <label class="field-label">
+                  <input type="radio" name="qform-correct" value="0" checked />
+                  <span>Đáp án A (chọn chấm tròn nếu là đáp án đúng)</span>
+                </label>
+                <input type="text" id="qform-opt-0" class="text-input" required placeholder="Ví dụ: $\dfrac{5}{6}$" />
+              </div>
+
+              <div class="field-block">
+                <label class="field-label">
+                  <input type="radio" name="qform-correct" value="1" />
+                  <span>Đáp án B</span>
+                </label>
+                <input type="text" id="qform-opt-1" class="text-input" required placeholder="Ví dụ: $\dfrac{2}{5}$" />
+              </div>
+
+              <div class="field-block">
+                <label class="field-label">
+                  <input type="radio" name="qform-correct" value="2" />
+                  <span>Đáp án C</span>
+                </label>
+                <input type="text" id="qform-opt-2" class="text-input" required placeholder="Ví dụ: $\dfrac{1}{6}$" />
+              </div>
+
+              <div class="field-block">
+                <label class="field-label">
+                  <input type="radio" name="qform-correct" value="3" />
+                  <span>Đáp án D</span>
+                </label>
+                <input type="text" id="qform-opt-3" class="text-input" required placeholder="Ví dụ: $1$" />
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label class="field-label" for="qform-explanation">Giải thích & Ghi nhớ công thức (hiển thị kèm meme sau khi HS chọn)</label>
+              <textarea id="qform-explanation" class="textarea-input" rows="2" placeholder="Ví dụ: Quy đồng mẫu chung 6: $$\dfrac{3}{6} + \dfrac{2}{6} = \dfrac{5}{6}$$"></textarea>
+            </div>
+
+            <!-- Khung xem trước trực tiếp KaTeX -->
+            <div class="live-preview-box">
+              <div class="preview-title">👁️ Xem trước hiển thị Toán học (KaTeX Live Preview)</div>
+              <div id="qform-live-preview" class="preview-body"></div>
+            </div>
+
+            <div class="qform-actions">
+              <button type="submit" class="btn btn-primary btn-lg" id="btn-qform-submit">
+                💾 Lưu câu hỏi vào Ngân hàng
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: KẾT QUẢ HỌC SINH & XUẤT FILE / CÀI ĐẶT -->
+      <div id="tutor-panel-results" class="tutor-panel">
+        <div class="tutor-settings-grid">
+          <div class="card">
+            <div class="setup-group-header">
+              <h3>📊 Lịch sử làm bài của Học sinh trên máy này</h3>
+              <button type="button" id="btn-clear-all-results" class="btn btn-ghost btn-xs">Xóa lịch sử</button>
+            </div>
+            <ul id="tutor-all-results-list" class="history-list"></ul>
+          </div>
+
+          <div class="card">
+            <h3>📦 Xuất dữ liệu & Cập nhật GitHub Pages</h3>
+            <p class="muted-hint">
+              Mọi chỉnh sửa của Gia sư đã được <strong>lưu tự động</strong> trên trình duyệt này. Nếu muốn đẩy bộ đề mới lên <strong>GitHub Pages</strong> cho học sinh làm online trên máy khác, hãy bấm nút bên dưới để tải file <code>questions.js</code> mới rồi chép đè vào thư mục <code>js/questions.js</code>.
+            </p>
+            <div class="stack-btns">
+              <button type="button" id="btn-export-js-2" class="btn btn-primary btn-sm">
+                ⬇️ Tải file questions.js (để đẩy lên GitHub Pages)
+              </button>
+              <button type="button" id="btn-export-json" class="btn btn-secondary btn-sm">
+                📤 Sao lưu dữ liệu ra file .json
+              </button>
+              <label class="btn btn-secondary btn-sm file-upload-btn">
+                📥 Nhập dữ liệu từ file .json
+                <input type="file" id="input-import-json" accept=".json" hidden />
+              </label>
+              <button type="button" id="btn-reset-default-db" class="btn btn-danger-ghost btn-sm">
+                ♻️ Khôi phục Ngân hàng câu hỏi mặc định ban đầu
+              </button>
+            </div>
+
+            <hr class="divider" />
+
+            <h3>🔐 Đổi tài khoản / mật khẩu Gia sư</h3>
+            <form id="form-change-tutor-pwd" class="auth-form">
+              <label class="field-label" for="input-new-tutor-user">Tên đăng nhập mới</label>
+              <input type="text" id="input-new-tutor-user" class="text-input" required />
+              <label class="field-label" for="input-new-tutor-pass">Mật khẩu mới</label>
+              <input type="password" id="input-new-tutor-pass" class="text-input" placeholder="Nhập mật khẩu mới" required />
+              <button type="submit" class="btn btn-secondary btn-sm">Lưu thông tin đăng nhập</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MÀN HÌNH LÀM BÀI (QUIZ VIEW) ==================== -->
     <section id="screen-quiz" class="screen" aria-live="polite">
-      <!-- Thanh tiến độ & thông số -->
       <div class="quiz-hud card">
         <div class="hud-top">
           <div class="hud-left">
-            <button type="button" id="btn-quit-quiz" class="btn-back" title="Quay về màn hình chính">
-              ← Thoát
+            <button type="button" id="btn-quit-quiz" class="btn-back" title="Quay lại">
+              ← Quay lại
             </button>
-            <span class="progress-text" id="quiz-progress-text">Câu 1 / 10</span>
+            <div>
+              <span class="progress-text" id="quiz-progress-text">Câu 1 / 10</span>
+              <span class="quiz-title-inline" id="quiz-active-title"></span>
+            </div>
             <span class="mode-badge hidden" id="quiz-review-badge">Ôn câu sai</span>
           </div>
           <div class="hud-right">
@@ -185,7 +510,7 @@
       <!-- Thẻ câu hỏi và 4 đáp án -->
       <article class="question-card card" id="question-card">
         <div class="question-meta">
-          <span class="topic-badge" id="question-topic">Đại số</span>
+          <span class="topic-badge" id="question-topic">Lớp 7 • Chương 1</span>
           <span class="shortcut-hint">Phím tắt: <kbd>1</kbd>–<kbd>4</kbd> chọn, <kbd>Enter</kbd> tiếp</span>
         </div>
 
@@ -194,7 +519,7 @@
         <div class="options-grid" id="options-grid" role="group" aria-label="Các phương án trả lời"></div>
       </article>
 
-      <!-- Khung phản hồi Meme & Giải thích (hiện ngay bên dưới câu hỏi sau khi chọn) -->
+      <!-- Khung phản hồi Meme & Giải thích ngay sau mỗi câu trả lời -->
       <div class="feedback-card card hidden" id="feedback-card" aria-live="assertive">
         <div class="feedback-header" id="feedback-header">
           <span class="feedback-status-badge" id="feedback-status-badge">Chính xác!</span>
@@ -215,7 +540,7 @@
           <div class="explanation-box">
             <div class="explanation-title">
               <span aria-hidden="true">💡</span>
-              <strong>Ghi nhớ công thức</strong>
+              <strong>Ghi nhớ kiến thức & công thức</strong>
             </div>
             <div class="explanation-content" id="explanation-content"></div>
           </div>
@@ -230,7 +555,7 @@
       </div>
     </section>
 
-    <!-- ==================== 3. MÀN HÌNH TỔNG KẾT (RESULT & REVIEW) ==================== -->
+    <!-- ==================== 5. MÀN HÌNH TỔNG KẾT (RESULT & REVIEW) ==================== -->
     <section id="screen-result" class="screen" aria-labelledby="result-rank-title">
       <div class="result-hero card">
         <div class="result-top-row">
@@ -276,10 +601,10 @@
             <span>🔁 Ôn lại riêng các câu sai (<span id="wrong-count-btn">0</span>)</span>
           </button>
           <button type="button" id="btn-replay-same" class="btn btn-secondary btn-lg">
-            <span>🔄 Làm lại bộ này</span>
+            <span>🔄 Làm lại bài này</span>
           </button>
-          <button type="button" id="btn-new-quiz" class="btn btn-primary btn-lg">
-            <span>🏠 Làm bài mới</span>
+          <button type="button" id="btn-back-dashboard" class="btn btn-primary btn-lg">
+            <span id="btn-back-dashboard-label">📚 Về danh sách bài tập</span>
           </button>
         </div>
       </div>
@@ -296,10 +621,10 @@
   </main>
 
   <footer class="footer">
-    <p>MathQuiz — Tự do thêm công thức trong <code>js/questions.js</code> và meme trong <code>js/memes.js</code>.</p>
+    <p>MathQuiz Lớp 1–12 • Hỗ trợ học tập cho Gia sư & Học sinh • Tùy biến meme tại <code>js/memes.js</code>.</p>
   </footer>
 
-  <!-- Nạp dữ liệu cục bộ bằng thẻ script để chạy thẳng file:// không bị lỗi CORS -->
+  <!-- Nạp dữ liệu cục bộ bằng thẻ script để mở trực tiếp file:// không gặp lỗi CORS -->
   <script src="js/questions.js"></script>
   <script src="js/memes.js"></script>
   <script src="js/app.js"></script>

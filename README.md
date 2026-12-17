@@ -1,115 +1,72 @@
-# MathQuiz — Web Trắc Nghiệm Ôn Tập Công Thức Toán Học
+# MathQuiz Lớp 1–12 — Hệ Thống Ôn Tập Toán Học (Gia Sư & Học Sinh)
 
-Trang web tĩnh giúp học sinh ôn tập và ghi nhớ công thức Toán học nhanh chóng, giao diện dịu mắt (Sáng/Tối), hiển thị công thức LaTeX sắc nét bằng **KaTeX**, có hiệu ứng chuỗi đúng 🔥, pháo giấy, âm thanh nhẹ và meme cổ vũ.
+Trang web trắc nghiệm tĩnh hỗ trợ dạy và học Toán từ **Lớp 1 đến Lớp 12**, tích hợp sẵn ngân hàng **102 câu hỏi Toán Lớp 7 & Toán Lớp 11** (bám sát chương trình *Kết nối tri thức với cuộc sống*), hiển thị công thức sắc nét bằng **KaTeX** và phản hồi **Meme vui nhộn** sau mỗi câu trả lời.
 
-- **Chạy ngay trên máy cá nhân:** Click đúp trực tiếp vào file `index.html` (không cần cài phần mềm, không bị lỗi CORS).
-- **Triển khai miễn phí:** Đẩy thẳng lên **GitHub Pages** để lấy link gửi học sinh làm bài trên điện thoại hoặc máy tính.
-
----
-
-## Cấu trúc thư mục
-
-```text
-math-quiz-web/
-├── index.html
-├── css/
-│   └── style.css
-├── js/
-│   ├── app.js            # Logic chính của game, UI, âm thanh, confetti
-│   ├── questions.js      # 👈 Kho câu hỏi & công thức (tự thêm/sửa tại đây)
-│   └── memes.js          # 👈 Kho meme đúng/sai (tự thêm/sửa tại đây)
-├── assets/
-│   └── memes/
-│       ├── correct/      # 👈 Thả ảnh/GIF meme trả lời ĐÚNG vào đây
-│       └── wrong/        # 👈 Thả ảnh/GIF meme trả lời SAI vào đây
-└── README.md
-```
+- **Chạy ngay trên máy cá nhân:** Click đúp trực tiếp file `index.html` (không cần cài phần mềm, không lỗi CORS).
+- **Triển khai miễn phí:** Đẩy thẳng lên **GitHub Pages** để lấy link gửi cho học sinh làm bài trên điện thoại hoặc máy tính.
 
 ---
 
-## 1. Cách thêm công thức mới bằng LaTeX
+## 1. Phân quyền Gia sư & Học sinh
 
-Mở file `js/questions.js` bằng Notepad, VS Code hoặc bất kỳ trình soạn thảo văn bản nào, sau đó copy một khối câu hỏi mẫu và dán vào cuối danh sách `window.MATH_QUESTIONS`:
+### 🎒 Dành cho Học sinh
+- **Không cần mật khẩu** — chỉ cần nhập **Họ và tên** là vào làm bài ngay.
+- Chọn **Lớp (Lớp 1 → Lớp 12)** và làm bài theo đúng cây cấu trúc:
+  ```text
+  Lớp (1 -> 12)
+  ├── Chương 1, Chương 2, Chương 3...
+  │     ├── + Quiz Bài 1
+  │     ├── + Quiz Bài 2 ...
+  │     └── + Tổng kết chương
+  └── Quiz tổng hợp nhiều chương
+  ```
+- Sau mỗi câu trả lời sẽ hiện **Meme cổ vũ + Lời giải / Ghi nhớ công thức**.
+- Học sinh **chỉ có quyền làm bài và xem kết quả** (không chỉnh sửa được câu hỏi hay số lượng câu hỏi).
 
-```javascript
-{
-  id: 16,
-  topic: "Giải tích", // Web sẽ TỰ ĐỘNG tạo nút lọc theo tên chuyên đề này
-  question: "Nguyên hàm của hàm số $f(x) = \\cos x$ là:",
-  options: [
-    "$\\sin x + C$",
-    "$-\\sin x + C$",
-    "$\\cos x + C$",
-    "$-\\cos x + C$"
-  ],
-  correctIndex: 0, // Đếm từ 0: 0=A, 1=B, 2=C, 3=D
-  explanation: "Công thức chuẩn: $$\\int \\cos x \\, dx = \\sin x + C$$ Mẹo nhớ: Đạo hàm của $\\sin x$ ra $\\cos x$ nên nguyên hàm ngược lại."
-},
-```
-
-### Quy tắc viết công thức LaTeX trong file `.js`
-- **Công thức nằm cùng dòng với chữ:** bọc trong `$ ... $` (ví dụ: `$a^2 + b^2 = c^2$`).
-- **Công thức hiển thị to, căn giữa riêng 1 dòng:** bọc trong `$$ ... $$` (ví dụ: `$$\\Delta = b^2 - 4ac$$`).
-- **QUAN TRỌNG — Nhân đôi dấu gạch chéo ngược (`\\`):** Vì chuỗi nằm trong dấu ngoặc kép của JavaScript nên mọi lệnh LaTeX bắt đầu bằng `\` phải gõ thành `\\`:
-  - Phân số: `\\frac{a}{b}`
-  - Căn bậc hai: `\\sqrt{x}`
-  - Tích phân: `\\int`, vô cực: `\\infty`, khác: `\\neq`, số pi: `\\pi`
-  - Lũy thừa / chỉ số dưới: `x^2`, `x^{n+1}`, `x_1`, `\\log_a x`
+### 👨‍🏫 Dành cho Gia sư
+- **Đăng nhập Quản trị** ở khung bên phải màn hình chào mừng:
+  - **Tên đăng nhập mặc định:** `giasu`
+  - **Mật khẩu mặc định:** `123456`
+  *(Có thể đổi tên đăng nhập và mật khẩu trong tab **Kết quả HS & Cài đặt** sau khi đăng nhập).*
+- **Quyền hạn của Gia sư ngay trên giao diện web (không cần sửa code):**
+  1. Quản lý mọi lớp từ **Lớp 1 đến Lớp 12**: thêm/đổi tên/xóa **Chương**, **Bài học**, và **Quiz tổng hợp nhiều chương**.
+  2. **Đặt số lượng câu hỏi cho mỗi bài** (ví dụ: rút ngẫu nhiên `5`, `10`, `12` câu mỗi lượt làm hoặc `0 = Tất cả câu đã chọn`).
+  3. **Tích chọn / bỏ chọn các câu hỏi phù hợp** từ Ngân hàng câu hỏi có sẵn cho từng bài.
+  4. **Tự thêm hoặc sửa câu hỏi mới** với thanh công cụ chèn nhanh kí hiệu Toán LaTeX và **khung xem trước công thức trực tiếp (Live KaTeX Preview)**.
 
 ---
 
-## 2. Cách thêm ảnh / GIF meme mới
+## 2. Cách Gia sư lưu đề mới và cập nhật lên GitHub Pages
 
-### Cách A: Dùng ảnh có sẵn trên máy (khuyên dùng)
-1. Tải ảnh hoặc GIF meme (`.jpg`, `.png`, `.webp`, `.gif`) về máy.
-2. Copy ảnh vào đúng thư mục:
-   - Meme khi trả lời **ĐÚNG** → thả vào `assets/memes/correct/` (ví dụ: `assets/memes/correct/meo_cuoi.gif`).
-   - Meme khi trả lời **SAI** → thả vào `assets/memes/wrong/` (ví dụ: `assets/memes/wrong/meo_ngo_ngac.jpg`).
-3. Mở file `js/memes.js` và khai báo thêm vào mảng `correct` hoặc `wrong`:
-
-```javascript
-{
-  image: "assets/memes/correct/meo_cuoi.gif",
-  caption: "Đỉnh quá bạn ơi! Công thức này nằm gọn trong lòng bàn tay."
-},
-```
-
-### Cách B: Dán trực tiếp link ảnh / GIF online
-Bạn có thể dán thẳng đường dẫn `https://...` vào trường `image`:
-
-```javascript
-{
-  image: "https://example.com/meme-vui.gif",
-  caption: "Chuẩn không cần chỉnh!"
-},
-```
-
-> **Mẹo:** Nếu đường dẫn ảnh trong `assets/memes/` chưa có file thật, trang web sẽ **tự động hiển thị thẻ Meme SVG dự phòng** để không bị lỗi vỡ ảnh. Khi bạn thả file ảnh thật đúng tên vào thư mục, ảnh thật sẽ tự hiện ra ngay.
+- **Nếu học sinh làm bài ngay trên máy tính của Gia sư:** Mọi thay đổi của Gia sư đã được **lưu tự động** trên trình duyệt — học sinh vào làm sẽ thấy ngay đề mới.
+- **Nếu muốn gửi link GitHub Pages cho học sinh làm từ xa trên điện thoại / máy khác:**
+  1. Đăng nhập tài khoản **Gia sư** trên web, soạn câu hỏi và cấu hình số lượng câu cho các bài như ý muốn.
+  2. Bấm nút **"⬇️ Tải file `questions.js`"** ở góc trên bên phải Bảng điều khiển Gia sư.
+  3. Chép đè file `questions.js` vừa tải về vào thư mục `math-quiz-web/js/questions.js`, sau đó tải (commit/push) lên GitHub!
 
 ---
 
-## 3. Cách đẩy lên GitHub và bật GitHub Pages
+## 3. Cách chèn ảnh / GIF Meme sau mỗi câu trả lời
 
-1. Đăng nhập vào [GitHub](https://github.com) và nhấn nút **New** để tạo một repository mới (ví dụ tên là `math-quiz`, để chế độ **Public**).
-2. Tải toàn bộ các file và thư mục **bên trong** `math-quiz-web/` lên repository đó (đảm bảo file `index.html` nằm ngay ở thư mục gốc của repo):
-   - **Cách nhanh (không cần lệnh Git):** Mở repo vừa tạo → bấm **uploading an existing file** → kéo thả toàn bộ `index.html`, `README.md`, thư mục `css/`, `js/`, `assets/` vào → bấm **Commit changes**.
-   - **Hoặc dùng Git trên máy:**
-     ```bash
-     cd math-quiz-web
-     git init
-     git add .
-     git commit -m "Initial math quiz web"
-     git branch -M main
-     git remote add origin https://github.com/<ten-tai-khoan>/math-quiz.git
-     git push -u origin main
-     ```
-3. Bật **GitHub Pages**:
-   - Vào tab **Settings** của repository.
-   - Ở menu bên trái, chọn **Pages**.
-   - Trong mục **Build and deployment → Source**, chọn **Deploy from a branch**.
-   - Ở mục **Branch**, chọn `main` và thư mục `/ (root)` → bấm **Save**.
-4. Chờ khoảng 1–2 phút rồi tải lại trang **Settings > Pages**, bạn sẽ thấy đường dẫn trang web có dạng:
-   ```text
-   https://<ten-tai-khoan>.github.io/math-quiz/
+1. Thả file ảnh hoặc GIF (`.jpg`, `.png`, `.webp`, `.gif`) vào thư mục:
+   - Khi trả lời **ĐÚNG**: `assets/memes/correct/`
+   - Khi trả lời **SAI**: `assets/memes/wrong/`
+2. Mở file `js/memes.js` và thêm đường dẫn ảnh (hoặc dán trực tiếp link ảnh/GIF online `https://...`):
+   ```javascript
+   {
+     image: "assets/memes/correct/meme_khen_thuong.gif",
+     caption: "Đỉnh nóc kịch trần! Công thức này không làm khó được em."
+   },
    ```
-   Copy link này gửi cho học sinh là có thể vào ôn tập ngay trên mọi thiết bị!
+*(Nếu chưa bỏ file ảnh vào thư mục `assets/memes/`, web sẽ tự động hiển thị thẻ Meme SVG dự phòng vui nhộn, không bao giờ bị vỡ ảnh).*
+
+---
+
+## 4. Cách đẩy lên GitHub Pages để lấy link gửi Học sinh
+
+1. Tạo một repository **Public** mới trên [GitHub](https://github.com) (ví dụ: `toan-quiz`).
+2. Tải toàn bộ các file và thư mục bên trong `math-quiz-web/` lên gốc của repository (`index.html`, `README.md`, `css/`, `js/`, `assets/`).
+3. Vào **Settings → Pages**:
+   - Mục **Source**: chọn **Deploy from a branch**.
+   - Mục **Branch**: chọn `main` và `/ (root)` → nhấn **Save**.
+4. Đợi 1–2 phút, truy cập link `https://<ten-github-cua-ban>.github.io/toan-quiz/` và gửi cho học sinh!
