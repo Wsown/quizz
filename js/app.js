@@ -18,7 +18,8 @@
   const STORAGE_KEYS = {
     THEME: "mathquiz_theme_v2",
     SOUND: "mathquiz_sound_v2",
-    DB: "mathquiz_db_v2",
+    LEGACY_DB: "mathquiz_db_v2",
+    DB_DELTA: "mathquiz_db_delta_v4",
     TUTOR_AUTH: "mathquiz_tutor_auth_v2",
     RESULTS: "mathquiz_results_v2",
     LAST_STUDENT: "mathquiz_last_student_v2",
@@ -26,10 +27,13 @@
   };
 
   const OPTION_LETTERS = ["A", "B", "C", "D"];
+  const PICKER_PAGE_SIZE = 20;
 
   // ==================== TRẠNG THÁI ỨNG DỤNG ====================
   const state = {
     db: null, // { version, grades: [...], questionBank: [...] }
+    questionMap: new Map(),
+    defaultBankJsonMap: new Map(),
     memes: window.MEMES_DATA || { correct: [], wrong: [] },
 
     // Phiên đăng nhập hiện tại: null | { role: "student" | "tutor", name: string }
@@ -46,6 +50,7 @@
     tutorGrade: 7,
     tutorTab: "quizzes", // "quizzes" | "bank" | "results"
     editingTarget: null, // { type: "lesson" | "summary" | "multi", chapterId?, quizId }
+    pickerPage: 1,
     lastFocusedMathInput: null,
     returnToQuizAfterAddQuestion: false,
 
@@ -145,9 +150,14 @@
     btnSaveQuizConfig: $("btn-save-quiz-config"),
     pickerFilterScope: $("picker-filter-scope"),
     pickerSearchInput: $("picker-search-input"),
+    btnPickRandom: $("btn-pick-random"),
     btnSelectAllFiltered: $("btn-select-all-filtered"),
     btnUnselectAllFiltered: $("btn-unselect-all-filtered"),
     pickerQuestionList: $("picker-question-list"),
+    pickerPagination: $("picker-pagination"),
+    btnPickerPrev: $("btn-picker-prev"),
+    pickerPageInfo: $("picker-page-info"),
+    btnPickerNext: $("btn-picker-next"),
 
     // Tutor Question Form (Tab 2)
     qformHeading: $("qform-heading"),
@@ -480,37 +490,88 @@
     return db;
   }
 
+  function rebuildQuestionMap() {
+    state.questionMap = new Map(state.db.questionBank.map((q) => [q.id, q]));
+  }
+
+  function ensureDefaultBankCache() {
+    if (state.defaultBankJsonMap.size > 0) return;
+    const base = window.DEFAULT_QUIZ_DB;
+    if (base && Array.isArray(base.questionBank)) {
+      base.questionBank.forEach((q) => {
+        state.defaultBankJsonMap.set(q.id, JSON.stringify(q));
+      });
+    }
+  }
+
   function loadDB() {
-    const defDB = cloneDefaultDB();
-    const defVersion = Number(defDB.version) || 3;
+    ensureDefaultBankCache();
+    // Dọn khóa localStorage cũ dung lượng lớn nếu có
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.DB);
+      localStorage.removeItem(STORAGE_KEYS.LEGACY_DB);
+    } catch {}
+
+    const defDB = cloneDefaultDB();
+    const defVersion = Number(defDB.version) || 4;
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.DB_DELTA);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Number(parsed.version) === defVersion) {
-          return normalizeDB(parsed);
-        }
-        // Tự động nâng cấp khi file questions.js có phiên bản ngân hàng mới hơn,
-        // đồng thời giữ lại các câu hỏi tự thêm của Gia sư (nếu có)
-        if (parsed && Array.isArray(parsed.questionBank)) {
-          const defIds = new Set(defDB.questionBank.map((q) => q.id));
-          const customQuestions = parsed.questionBank.filter((q) => q && q.id && !defIds.has(q.id));
-          if (customQuestions.length > 0) {
-            defDB.questionBank.push(...customQuestions);
+        const delta = JSON.parse(raw);
+        if (delta && Number(delta.version) === defVersion) {
+          const deletedSet = new Set(Array.isArray(delta.deletedIds) ? delta.deletedIds : []);
+          let bank = defDB.questionBank.filter((q) => !deletedSet.has(q.id));
+
+          if (Array.isArray(delta.upsertedQuestions) && delta.upsertedQuestions.length > 0) {
+            const upsertMap = new Map(delta.upsertedQuestions.map((q) => [q.id, q]));
+            bank = bank.map((q) => (upsertMap.has(q.id) ? upsertMap.get(q.id) : q));
+            const existingIds = new Set(bank.map((q) => q.id));
+            delta.upsertedQuestions.forEach((q) => {
+              if (!existingIds.has(q.id)) bank.push(q);
+            });
           }
+
+          return normalizeDB({
+            version: defVersion,
+            grades: Array.isArray(delta.grades) ? delta.grades : defDB.grades,
+            questionBank: bank
+          });
         }
       }
-    } catch {}
-    const fresh = normalizeDB(defDB);
-    try {
-      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(fresh));
-    } catch {}
-    return fresh;
+    } catch (e) {
+      console.warn("Không thể đọc bản lưu delta:", e);
+    }
+
+    return normalizeDB(defDB);
   }
 
   function saveDB() {
+    ensureDefaultBankCache();
+    rebuildQuestionMap();
     try {
-      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(state.db));
+      const upsertedQuestions = [];
+      const currentIds = new Set();
+
+      state.db.questionBank.forEach((q) => {
+        currentIds.add(q.id);
+        const defJson = state.defaultBankJsonMap.get(q.id);
+        if (!defJson || defJson !== JSON.stringify(q)) {
+          upsertedQuestions.push(q);
+        }
+      });
+
+      const deletedIds = [];
+      state.defaultBankJsonMap.forEach((_val, id) => {
+        if (!currentIds.has(id)) deletedIds.push(id);
+      });
+
+      const delta = {
+        version: state.db.version || 4,
+        grades: state.db.grades,
+        upsertedQuestions,
+        deletedIds
+      };
+      localStorage.setItem(STORAGE_KEYS.DB_DELTA, JSON.stringify(delta));
     } catch (e) {
       console.warn("Không thể lưu DB vào localStorage:", e);
     }
@@ -557,7 +618,10 @@
   }
 
   function getQuestionMap() {
-    return new Map(state.db.questionBank.map((q) => [q.id, q]));
+    if (state.questionMap.size !== state.db.questionBank.length) {
+      rebuildQuestionMap();
+    }
+    return state.questionMap;
   }
 
   /**
@@ -1090,6 +1154,7 @@
         btn.addEventListener("click", () => {
           SoundFX.click();
           state.editingTarget = { type, chapterId: ch.id, quizId: quiz.id };
+          state.pickerPage = 1;
           renderTutorTree();
           renderTutorQuizEditor();
         });
@@ -1136,6 +1201,7 @@
         btn.addEventListener("click", () => {
           SoundFX.click();
           state.editingTarget = { type: "multi", quizId: mq.id };
+          state.pickerPage = 1;
           renderTutorTree();
           renderTutorQuizEditor();
         });
@@ -1229,18 +1295,23 @@
     const scope = els.pickerFilterScope.value;
     const keyword = els.pickerSearchInput.value.trim().toLowerCase();
     const t = state.editingTarget;
+    const selectedSet = new Set(quiz.questionIds);
 
     let candidates = state.db.questionBank.filter((q) => Number(q.grade) === Number(gradeObj.grade));
 
+    const inRecommendedScope = (q) => {
+      if (t.type === "lesson") return q.lessonId === quiz.id;
+      if (t.type === "summary" && chapter) return q.chapterId === chapter.id;
+      if (t.type === "multi" && quiz.chapterIds.length > 0) return quiz.chapterIds.includes(q.chapterId);
+      return true;
+    };
+
     if (scope === "recommended") {
-      const selectedSet = new Set(quiz.questionIds);
-      if (t.type === "lesson") {
-        candidates = candidates.filter((q) => q.lessonId === quiz.id || selectedSet.has(q.id));
-      } else if (t.type === "summary" && chapter) {
-        candidates = candidates.filter((q) => q.chapterId === chapter.id || selectedSet.has(q.id));
-      } else if (t.type === "multi" && quiz.chapterIds.length > 0) {
-        candidates = candidates.filter((q) => quiz.chapterIds.includes(q.chapterId) || selectedSet.has(q.id));
-      }
+      candidates = candidates.filter((q) => inRecommendedScope(q) || selectedSet.has(q.id));
+    } else if (scope === "selected") {
+      candidates = candidates.filter((q) => selectedSet.has(q.id));
+    } else if (scope === "unselected") {
+      candidates = candidates.filter((q) => inRecommendedScope(q) && !selectedSet.has(q.id));
     }
 
     if (keyword) {
@@ -1273,19 +1344,37 @@
     els.pickerQuestionList.innerHTML = "";
 
     if (list.length === 0) {
+      els.pickerPagination.classList.add("hidden");
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.innerHTML = `
         <p>Chưa có câu hỏi nào khớp bộ lọc này.</p>
-        <p class="muted-hint">Bấm <strong>➕ Tự thêm câu hỏi mới vào mục này</strong> hoặc chuyển bộ lọc sang "Tất cả câu hỏi của Lớp này".</p>
+        <p class="muted-hint">Bấm <strong>➕ Tự thêm câu hỏi mới vào mục này</strong> hoặc đổi bộ lọc ở thanh công cụ phía trên.</p>
       `;
       els.pickerQuestionList.appendChild(empty);
       return;
     }
 
+    const totalPages = Math.max(1, Math.ceil(list.length / PICKER_PAGE_SIZE));
+    if (state.pickerPage > totalPages) state.pickerPage = totalPages;
+    if (state.pickerPage < 1) state.pickerPage = 1;
+
+    const startIdx = (state.pickerPage - 1) * PICKER_PAGE_SIZE;
+    const pageItems = list.slice(startIdx, startIdx + PICKER_PAGE_SIZE);
+
+    if (totalPages > 1) {
+      els.pickerPagination.classList.remove("hidden");
+      els.btnPickerPrev.disabled = state.pickerPage <= 1;
+      els.btnPickerNext.disabled = state.pickerPage >= totalPages;
+      els.pickerPageInfo.textContent =
+        `Trang ${state.pickerPage} / ${totalPages} (Hiển thị câu ${startIdx + 1}–${startIdx + pageItems.length} / ${list.length} câu)`;
+    } else {
+      els.pickerPagination.classList.add("hidden");
+    }
+
     const selectedSet = new Set(quiz.questionIds);
 
-    list.forEach((q) => {
+    pageItems.forEach((q, idxOnPage) => {
       const isSelected = selectedSet.has(q.id);
       const item = document.createElement("div");
       item.className = "picker-item" + (isSelected ? " is-selected" : "");
@@ -1313,7 +1402,7 @@
 
       const meta = document.createElement("div");
       meta.className = "picker-q-meta";
-      meta.textContent = getQuestionLocationLabel(q);
+      meta.textContent = `#${startIdx + idxOnPage + 1} • ${getQuestionLocationLabel(q)}`;
 
       const qText = document.createElement("div");
       setFormattedMathText(qText, q.question);
@@ -1870,6 +1959,8 @@
 
   function exportQuestionsJsFile() {
     const creds = getTutorCredentials();
+    const gradesJson = JSON.stringify(state.db.grades, null, 2);
+    const qLines = state.db.questionBank.map((q) => JSON.stringify(q)).join(",\n  ");
     const content = `/**
  * ============================================================================
  * NGÂN HÀNG CÂU HỎI & CẤU TRÚC CHƯƠNG TRÌNH LỚP 1 -> LỚP 12 (questions.js)
@@ -1880,7 +1971,13 @@
 
 window.TUTOR_DEFAULT_AUTH = ${JSON.stringify(creds, null, 2)};
 
-window.DEFAULT_QUIZ_DB = ${JSON.stringify(state.db, null, 2)};
+window.DEFAULT_QUIZ_DB = {
+  "version": ${Number(state.db.version) || 4},
+  "grades": ${gradesJson},
+  "questionBank": [
+  ${qLines}
+  ]
+};
 `;
     downloadTextFile("questions.js", content);
   }
@@ -2399,8 +2496,53 @@ window.DEFAULT_QUIZ_DB = ${JSON.stringify(state.db, null, 2)};
       els.qformQuestion.focus();
     });
 
-    els.pickerFilterScope.addEventListener("change", renderBankPickerList);
-    els.pickerSearchInput.addEventListener("input", renderBankPickerList);
+    els.pickerFilterScope.addEventListener("change", () => {
+      state.pickerPage = 1;
+      renderBankPickerList();
+    });
+    els.pickerSearchInput.addEventListener("input", () => {
+      state.pickerPage = 1;
+      renderBankPickerList();
+    });
+
+    els.btnPickerPrev.addEventListener("click", () => {
+      if (state.pickerPage > 1) {
+        state.pickerPage -= 1;
+        renderBankPickerList();
+        els.pickerQuestionList.scrollTop = 0;
+      }
+    });
+
+    els.btnPickerNext.addEventListener("click", () => {
+      state.pickerPage += 1;
+      renderBankPickerList();
+      els.pickerQuestionList.scrollTop = 0;
+    });
+
+    els.btnPickRandom.addEventListener("click", () => {
+      const found = findEditingQuizObject();
+      if (!found) return;
+      const filtered = getFilteredBankQuestionsForPicker();
+      if (filtered.length === 0) {
+        alert("Không có câu hỏi nào trong bộ lọc hiện tại để chọn ngẫu nhiên.");
+        return;
+      }
+      const defN = Math.min(15, filtered.length);
+      const rawN = prompt(
+        `Hiện có ${filtered.length} câu hỏi trong bộ lọc này.\nNhập số lượng câu hỏi bạn muốn hệ thống tích chọn ngẫu nhiên cho bài "${found.quiz.title}" (các câu ngoài danh sách lọc vẫn giữ nguyên):`,
+        String(defN)
+      );
+      if (rawN === null) return;
+      const k = Math.max(1, Math.min(filtered.length, parseInt(rawN, 10) || defN));
+      const filteredIdSet = new Set(filtered.map((q) => q.id));
+      const keptOutside = found.quiz.questionIds.filter((id) => !filteredIdSet.has(id));
+      const picked = shuffleArray(filtered).slice(0, k).map((q) => q.id);
+      found.quiz.questionIds = [...keptOutside, ...picked];
+      saveDB();
+      updateEditorSelectionSummary(found.quiz);
+      renderTutorTree();
+      renderBankPickerList();
+    });
 
     els.btnSelectAllFiltered.addEventListener("click", () => {
       const found = findEditingQuizObject();
@@ -2507,14 +2649,17 @@ window.DEFAULT_QUIZ_DB = ${JSON.stringify(state.db, null, 2)};
     });
 
     els.btnResetDefaultDb.addEventListener("click", () => {
-      if (!confirm("Khôi phục lại toàn bộ Ngân hàng câu hỏi mặc định ban đầu (Lớp 7 & Lớp 11)? Mọi chỉnh sửa cục bộ chưa xuất file sẽ bị xóa.")) {
+      if (!confirm("Khôi phục lại toàn bộ Ngân hàng 4.100 câu hỏi mặc định ban đầu (Lớp 7 & Lớp 11)? Mọi chỉnh sửa cục bộ chưa xuất file sẽ bị xóa.")) {
         return;
       }
+      try {
+        localStorage.removeItem(STORAGE_KEYS.DB_DELTA);
+      } catch {}
       state.db = normalizeDB(cloneDefaultDB());
-      saveDB();
+      rebuildQuestionMap();
       autoSelectFirstTargetInTutorGrade();
       renderTutorDashboard();
-      alert("Đã khôi phục Ngân hàng câu hỏi mặc định!");
+      alert("Đã khôi phục Ngân hàng 4.100 câu hỏi mặc định!");
     });
 
     els.btnClearAllResults.addEventListener("click", () => {
@@ -2587,6 +2732,7 @@ window.DEFAULT_QUIZ_DB = ${JSON.stringify(state.db, null, 2)};
   // ==================== KHỞI ĐỘNG ====================
   function init() {
     state.db = loadDB();
+    rebuildQuestionMap();
 
     let savedTheme = "light";
     let savedSound = true;

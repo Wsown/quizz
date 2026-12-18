@@ -1147,11 +1147,29 @@ kbd {
 }
 
 .bank-picker-toolbar {
-  display: grid;
-  grid-template-columns: 230px 1fr auto auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
   margin-bottom: 12px;
+}
+
+.bank-picker-toolbar .select-input {
+  flex: 1 1 230px;
+}
+
+.bank-picker-toolbar .text-input {
+  flex: 1 1 180px;
+}
+
+.picker-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
 }
 
 .picker-question-list {

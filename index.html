@@ -58,7 +58,7 @@
     <!-- ==================== 1. MÀN HÌNH ĐĂNG NHẬP / VÀO LỚP ==================== -->
     <section id="screen-auth" class="screen active" aria-labelledby="auth-heading">
       <div class="hero-card card">
-        <div class="hero-badge">✨ Hệ thống bài tập Lớp 1 – Lớp 12 • Có sẵn Ngân hàng Toán 7 & Toán 11</div>
+        <div class="hero-badge">✨ Lớp 1 – Lớp 12 • Ngân hàng 4.100 câu hỏi Toán 7 & Toán 11 (100 câu / bài)</div>
         <h1 id="auth-heading">Chào mừng đến với Lớp Học Toán</h1>
         <p class="hero-subtitle">
           Học sinh chỉ cần nhập <strong>Họ và tên</strong> để bắt đầu làm bài. Gia sư đăng nhập để soạn đề, chọn câu hỏi và cấu hình số câu cho từng bài.
@@ -307,7 +307,9 @@
               <div class="bank-picker-box">
                 <div class="bank-picker-toolbar">
                   <select id="picker-filter-scope" class="select-input">
-                    <option value="recommended">Câu hỏi thuộc phạm vi mục này</option>
+                    <option value="recommended">Câu hỏi thuộc phạm vi mục này (100 câu/bài)</option>
+                    <option value="selected">Chỉ xem các câu ĐÃ CHỌN</option>
+                    <option value="unselected">Chỉ xem các câu CHƯA CHỌN</option>
                     <option value="grade">Tất cả câu hỏi của Lớp này</option>
                   </select>
                   <input
@@ -316,11 +318,18 @@
                     class="text-input"
                     placeholder="Tìm nhanh câu hỏi..."
                   />
+                  <button type="button" id="btn-pick-random" class="btn btn-secondary btn-xs" title="Tích chọn ngẫu nhiên N câu hỏi từ danh sách đang lọc">🎲 Chọn ngẫu nhiên</button>
                   <button type="button" id="btn-select-all-filtered" class="btn btn-ghost btn-xs">Chọn tất cả</button>
                   <button type="button" id="btn-unselect-all-filtered" class="btn btn-ghost btn-xs">Bỏ chọn</button>
                 </div>
 
                 <div id="picker-question-list" class="picker-question-list"></div>
+
+                <div id="picker-pagination" class="picker-pagination hidden">
+                  <button type="button" id="btn-picker-prev" class="btn btn-secondary btn-xs">← Trang trước</button>
+                  <span id="picker-page-info" class="muted-hint">Trang 1 / 5</span>
+                  <button type="button" id="btn-picker-next" class="btn btn-secondary btn-xs">Trang sau →</button>
+                </div>
               </div>
             </div>
           </div>
