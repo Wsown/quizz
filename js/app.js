@@ -481,16 +481,31 @@
   }
 
   function loadDB() {
+    const defDB = cloneDefaultDB();
+    const defVersion = Number(defDB.version) || 3;
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.DB);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.version === 2) {
+        if (parsed && Number(parsed.version) === defVersion) {
           return normalizeDB(parsed);
+        }
+        // Tự động nâng cấp khi file questions.js có phiên bản ngân hàng mới hơn,
+        // đồng thời giữ lại các câu hỏi tự thêm của Gia sư (nếu có)
+        if (parsed && Array.isArray(parsed.questionBank)) {
+          const defIds = new Set(defDB.questionBank.map((q) => q.id));
+          const customQuestions = parsed.questionBank.filter((q) => q && q.id && !defIds.has(q.id));
+          if (customQuestions.length > 0) {
+            defDB.questionBank.push(...customQuestions);
+          }
         }
       }
     } catch {}
-    return normalizeDB(cloneDefaultDB());
+    const fresh = normalizeDB(defDB);
+    try {
+      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(fresh));
+    } catch {}
+    return fresh;
   }
 
   function saveDB() {

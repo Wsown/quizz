@@ -1,6 +1,6 @@
 # MathQuiz Lớp 1–12 — Hệ Thống Ôn Tập Toán Học (Gia Sư & Học Sinh)
 
-Trang web trắc nghiệm tĩnh hỗ trợ dạy và học Toán từ **Lớp 1 đến Lớp 12**, tích hợp sẵn ngân hàng **102 câu hỏi Toán Lớp 7 & Toán Lớp 11** (bám sát chương trình *Kết nối tri thức với cuộc sống*), hiển thị công thức sắc nét bằng **KaTeX** và phản hồi **Meme vui nhộn** sau mỗi câu trả lời.
+Trang web trắc nghiệm tĩnh hỗ trợ dạy và học Toán từ **Lớp 1 đến Lớp 12**, tích hợp sẵn ngân hàng **234 câu hỏi Toán Lớp 7 (40 câu) & Toán Lớp 11 (194 câu — đầy đủ 9 Chương, 33 Bài học từ Bài 1 đến Bài 33)** bám sát sách giáo khoa *Kết nối tri thức với cuộc sống* (Tập 1 & Tập 2), hiển thị công thức sắc nét bằng **KaTeX** và phản hồi **Meme vui nhộn** sau mỗi câu trả lời.
 
 - **Chạy ngay trên máy cá nhân:** Click đúp trực tiếp file `index.html` (không cần cài phần mềm, không lỗi CORS).
 - **Triển khai miễn phí:** Đẩy thẳng lên **GitHub Pages** để lấy link gửi cho học sinh làm bài trên điện thoại hoặc máy tính.
